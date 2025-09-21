@@ -1,0 +1,53 @@
+# Thank you for trying my plugin DurabilityPlus!
+#
+#
+#
+#
+# Global durability multiplier. Vanilla is 1.0
+# Example: 2.0 = breaks twice as fast; 0.5 = breaks half as fast; 0.0 = never breaks.
+globalMultiplier: 1.0
+
+# If true, also apply multipliers to armor durability.
+includeArmor: true
+
+# Lore display of durability for held items and when items are damaged.
+lore:
+  enabled: true
+  mode: "NUMBER"   # NUMBER | PERCENT
+  # Prefix/suffix so we can identify/update our own lore line without clobbering others.
+  prefix: "[D+]"
+  numberFormat: "{current}/{max}"    # used when mode=NUMBER
+  percentFormat: "{percent}% ({current}/{max})"  # used when mode=PERCENT
+  # Place our line at the end of the lore. If false, puts it at the top.
+  append: true
+
+# Elytra-specific settings (most servers nerf it)
+elytra:
+  multiplier: 2.0             # default multiplier for Elytra specifically
+  repairable: false           # if false, block anvil repairs and mending on Elytra
+
+# Per-item overrides by exact MATERIAL name or simple wildcard prefixes ("DIAMOND_*").
+# Takes precedence over globalMultiplier.
+# Example: DIAMOND_SWORD: 1.2, IRON_*: 0.8
+perItemMultipliers:
+  # "DIAMOND_SWORD": 1.2
+  # "DIAMOND_*": 1.1
+
+# Optional per-world multipliers (override global)
+# Per-item still overrides these
+perWorldMultipliers:
+  # "world_nether": 1.5
+
+# Donor/permission bonus multipliers (applied last and on top of existing multipliers). 
+# Grant a player "durabilityplus.bonus.gold" to apply the corresponding factor.
+# The first matching permission found is used.
+donorBonuses:
+  # gold: 0.8
+  # platinum: 0.6
+
+# Performance & behavior tweaks
+performance:
+  # Cache material->multiplier resolution to avoid map lookups and wildcard checks every hit.
+  cacheMaterialResolution: true
+  # Only rewrite lore line if the displayed value actually changed.
+  skipRedundantLoreUpdates: true

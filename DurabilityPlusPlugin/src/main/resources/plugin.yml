@@ -1,0 +1,27 @@
+name: DurabilityPlus
+main: com.durabilityplus.DurabilityPlusPlugin
+version: 1.0.0
+api-version: '1.21'
+
+commands:
+  durabilityplus:
+    aliases: [dp]
+    description: Manage DurabilityPlus settings and item durability
+    usage: |
+      /dp setmultiplier <value>
+      /dp add <amount>
+      /dp take <amount>
+      /dp unbreakable <true|false>
+      /dp set <remaining>
+      /dp reload
+    permission: durabilityplus.use
+
+permissions:
+  durabilityplus.use:
+    default: op
+  durabilityplus.edit:
+    default: op
+  durabilityplus.modify:
+    default: op
+  durabilityplus.bonus.*:
+    default: false
