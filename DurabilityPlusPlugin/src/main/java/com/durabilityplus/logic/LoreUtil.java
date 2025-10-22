@@ -1,12 +1,14 @@
 package com.durabilityplus.logic;
 
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.entity.Player;
+import com.durabilityplus.logic.util.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,12 +35,35 @@ public class LoreUtil {
         ItemMeta meta = item.getItemMeta();
         if (!(meta instanceof Damageable dmgMeta)) return;
 
-        String prefix = cfg.getString("lore.prefix", "[D+]");
-        String line;
+        boolean hideVanillaUnbreakable = cfg.getBoolean("lore.hideVanillaUnbreakable", true);
+        boolean showPluginUnbreakable = cfg.getBoolean("lore.showPluginUnbreakableLine", true);
 
-        // Handle unbreakable items separately
+        // Manage vanilla Unbreakable tooltip visibility
+        if (hideVanillaUnbreakable) {
+            meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
+        } else {
+            meta.removeItemFlags(ItemFlag.HIDE_UNBREAKABLE);
+        }
+
+        String prefix = cfg.getString("lore.prefix", "[D+]");
+        List<String> lore = meta.getLore();
+        if (lore == null) lore = new ArrayList<>();
+
+        String line = null;
+
         if (dmgMeta.isUnbreakable()) {
-            line = prefix + " Unbreakable";
+            if (showPluginUnbreakable) {
+                line = prefix + " Unbreakable";
+            } else {
+                // Remove our line if present to avoid duplication
+                int idx = indexOfPrefixed(lore, prefix);
+                if (idx >= 0) {
+                    lore.remove(idx);
+                    meta.setLore(lore);
+                    item.setItemMeta(meta);
+                }
+                return;
+            }
         } else {
             int max = item.getType().getMaxDurability();
             if (max <= 0) return;
@@ -63,20 +88,13 @@ public class LoreUtil {
         boolean append = cfg.getBoolean("lore.append", true);
         boolean skipRedundant = cfg.getBoolean("performance.skipRedundantLoreUpdates", true);
 
-        List<String> lore = meta.getLore();
-        if (lore == null) lore = new ArrayList<>();
-
-        // Find an existing prefixed line
-        int idx = -1;
-        for (int i = 0; i < lore.size(); i++) {
-            if (lore.get(i) != null && lore.get(i).startsWith(prefix)) {
-                idx = i;
-                break;
-            }
-        }
-
+        int idx = indexOfPrefixed(lore, prefix);
         if (idx >= 0) {
-            if (skipRedundant && lore.get(idx).equals(line)) return; // nothing changed
+            if (skipRedundant && lore.get(idx).equals(line)) {
+                // only update flags; line is identical
+                item.setItemMeta(meta);
+                return;
+            }
             lore.set(idx, line);
         } else {
             if (append) lore.add(line);
@@ -85,5 +103,12 @@ public class LoreUtil {
 
         meta.setLore(lore);
         item.setItemMeta(meta);
+    }
+
+    private int indexOfPrefixed(List<String> lore, String prefix) {
+        for (int i = 0; i < lore.size(); i++) {
+            if (lore.get(i) != null && lore.get(i).startsWith(prefix)) return i;
+        }
+        return -1;
     }
 }

@@ -1,43 +1,93 @@
-# DurabilityPlus v1.0.0
+# DurabilityPlus
 
-DurabilityPlus is a lightweight Spigot/Paper plugin that gives full control over item durability.
-You can make tools, weapons, armor, and Elytra break faster, slower, or never break at all. 
-Supports global multipliers, per-item overrides (with wildcards), per-world settings, and donor perks via permissions.
+DurabilityPlus is the **one-stop durability management plugin** for Spigot/Paper servers. 
+It extends and rebalances Minecraft’s durability system with fine-grained control, realistic mechanics, and player-friendly tools.
+
+---
 
 ## Features
-- Global durability multiplier (`globalMultiplier`).
-- Per-item multipliers with wildcards (e.g., `DIAMOND_*`).
-- Per-world multipliers.
-- Donor/permission bonuses (`durabilityplus.bonus.*`).
-- Elytra-specific multiplier and repairable toggle (block anvil/mending).
-- Optional armor inclusion (`includeArmor`).
-- Optional durability display in lore (number or percent).
-- Commands to directly modify the durability of the item in your hand.
 
-## Installation
-1. Place `durabilityplus-1.0.0.jar` in your server’s `plugins/` folder.
-2. Start the server to generate `config.yml`.
-3. Edit `config.yml` to configure multipliers and options.
-4. Use `/dp` commands to manage multipliers and item durability.
+### Core Multipliers
+- Global durability multiplier (`globalMultiplier`) 
+- Per-item overrides with wildcards (`DIAMOND_*`, `IRON_SWORD`, etc.) 
+- Per-world multipliers 
+- Donor/permission-based bonuses 
+- Elytra-specific nerfs (`multiplier`, `repairable` toggle)
 
-## Configuration
-See `config.yml` for full documentation. Supports:
-- Global multiplier (vanilla = 1.0).
-- Per-item overrides (exact names or `MATERIAL_*` wildcards).
-- Elytra-specific durability control.
-- Per-world multipliers.
-- Donor multipliers tied to permissions.
-- Lore display for durability values.
+### Degradation System (v1.1)
+- Weapon damage scales down with durability (configurable curves) 
+- Armor protection weakens as durability drops 
+- Mining speed slowdown:
+  - **Effect mode**: applies Mining Fatigue
+  - **Delay mode**: server-enforced break speed (with optional ProtocolLib crack sync) 
 
-## Commands
-- `/dp setmultiplier <value>` — Set global durability multiplier (default 1.0).
-- `/dp add <amount>` — Add durability to item in hand.
-- `/dp take <amount>` — Remove durability from item in hand.
-- `/dp set <remaining>` — Set remaining durability of item in hand.
-- `/dp reload` — Reload configuration.
+### Protection & Repair
+- **Auto-protect**: prevents final break, item is marked `BROKEN` instead 
+- **Repair commands**:
+  - `/dp repair` → repair held item 
+  - `/dp repairall` → repair all items 
+- **Mending rebalance**: configurable efficiency factor 
+- Prevent/allow Elytra repair via config 
 
-## Permissions
-- `durabilityplus.use` — Base permission for commands (default: OP).
-- `durabilityplus.edit` — Edit multipliers and reload config (default: OP).
-- `durabilityplus.modify` — Modify item durability in-hand (default: OP).
-- `durabilityplus.bonus.*` — Donor multipliers (configured in `config.yml`).
+### Wrong Tool Handling (v1.2)
+- Extra durability wear for breaking blocks with wrong tool 
+- Extra wear for combat with wrong weapon 
+- Separate multipliers for blocks vs combat 
+- Config option to treat axes as weapons or not 
+
+### Weather Wear (v1.2)
+- Configurable periodic wear in rain/thunder 
+- Supports tools and armor separately 
+- Exempt tiers (e.g. Diamond/Netherite) 
+### Salvage System (v1.2.1)
+- Broken items can drop back ingredients or custom loot pools 
+- Define salvage pools per-item, per-tier, or by matcher (name/lore/customModelData) 
+- Configurable drop count range 
+- Works with both natural breaks and auto-protect path 
+
+### Notifications
+- **Low-durability ping**: configurable sound, threshold %, cooldown 
+- `/dp ping <on|off>` toggle per-player (saved via PDC) 
+- **Actionbar/Chat notifications** for broken items 
+
+### Performance
+- Caching for multipliers 
+- Skip redundant lore updates 
+- All systems toggleable in `config.yml` 
+
+---
+
+## 🛠 Commands
+
+| Command | Description |
+|---------|-------------|
+| `/dp add <amount>` | Add durability to held item |
+| `/dp take <amount>` | Subtract durability |
+| `/dp set <value>` | Set remaining durability |
+| `/dp repair` | Repair held item |
+| `/dp repairall` | Repair all items in inventory/armor |
+| `/dp reload` | Reload plugin config |
+| `/dp unbreakable <true|false>` | Toggle unbreakable flag |
+| `/dp ping <on|off>` | Toggle low-durability ping |
+
+*(Admin-only features like salvage, weather wear, degradation, wrong tool multipliers are config-driven.)*
+
+---
+
+## 🔧 Config Highlights
+- `globalMultiplier`, `perItemMultipliers`, `perWorldMultipliers` 
+- `degradation.weaponDamage.curve`, `armorProtection.curve`, `miningSpeed.mode` 
+- `autoProtect.enabled`, `autoProtect.notifyMode` 
+- `mending.factor` 
+- `elytra.multiplier`, `elytra.repairable` 
+- `wrongTool.blocks/combat.enabled`, `wrongTool.blocks/combat.multiplier` 
+- `weatherWear.enabled`, `materials`, `exemptTiers` 
+- `salvage.enabled`, `salvage.perItem`, `salvage.perTier` 
+- `lowDurabilityPing.sound`, `thresholdPercent`, `cooldownSeconds` 
+
+---
+
+## 📦 Requirements
+- Spigot 1.20+ / Paper 1.20+ 
+- (Optional) ProtocolLib for crack animation sync
+
