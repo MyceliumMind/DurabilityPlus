@@ -8,6 +8,7 @@ import com.durabilityplus.logic.MaterialMatcher;
 import com.durabilityplus.logic.degrade.*;
 import com.durabilityplus.logic.mending.MendingRebalanceListener;
 import com.durabilityplus.logic.guard.BrokenItemGuard;
+import com.durabilityplus.logic.repair.RepairStationsListener;
 import com.durabilityplus.logic.weather.WeatherWearTask;
 import com.durabilityplus.logic.util.PdcKeys;
 import com.durabilityplus.logic.InventoryRefreshListener;
@@ -54,6 +55,7 @@ public final class DurabilityPlusPlugin extends JavaPlugin {
         }
 
         Bukkit.getPluginManager().registerEvents(new BrokenItemGuard(this), this);
+        Bukkit.getPluginManager().registerEvents(new RepairStationsListener(this), this);
         Bukkit.getPluginManager().registerEvents(new MendingRebalanceListener(this), this);
 
         Bukkit.getPluginManager().registerEvents(new InventoryRefreshListener(this, loreUtil), this);
